@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام تسجيل وقرعة ماتشات البادل والشطرنج الودية</title>
+  <!-- خط Cairo من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       متغيرات التصميم والألوان الرياضية
+       ========================================= */
+    :root {
+      --bg-body: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354d;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-light: #475569;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* ألوان البادل (أخضر زمردي) */
+      --padel: #10b981;
+      --padel-dark: #059669;
+      --padel-bg: rgba(16, 185, 129, 0.14);
+      --padel-border: rgba(16, 185, 129, 0.4);
+
+      /* ألوان الشطرنج (ذهبي دافئ) */
+      --chess: #f59e0b;
+      --chess-dark: #d97706;
+      --chess-bg: rgba(245, 158, 11, 0.14);
+      --chess-border: rgba(245, 158, 11, 0.4);
+
+      /* ألوان مساعدة */
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --transition: all 0.22s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+        radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.08), transparent 35%);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* =========================================
+       الهيدر وشريط التنقل (التبويبات)
+       ========================================= */
+    .app-header {
+      background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--padel), var(--chess));
+    }
+
+    .app-title {
+      font-size: clamp(1.3rem, 3.2vw, 1.95rem);
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .app-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--bg-surface);
+      padding: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(245, 158, 11, 0.18));
+      color: var(--text-primary);
+      border-color: var(--border-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-badge {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       الكروت والعناصر العامة
+       ========================================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    /* =========================================
+       التبويب 1: نموذج التسجيل
+       ========================================= */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .role-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .role-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .role-card.selected[data-role="طالب"] {
+      border-color: var(--padel);
+      background: var(--padel-bg);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .role-card.selected[data-role="دكتور"] {
+      border-color: var(--chess);
+      background: var(--chess-bg);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .role-icon {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
+    .role-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .role-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .required-star {
+      color: var(--danger);
+      margin-right: 4px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      transition: var(--transition);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--padel);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .form-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--padel);
+      cursor: pointer;
+      background: var(--padel-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--padel-border);
+      user-select: none;
+    }
+
+    .inline-check input {
+      accent-color: var(--padel);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .choice-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-option {
+      position: relative;
+    }
+
+    .choice-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .choice-label:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .choice-option input[type="radio"]:checked + .choice-label {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      color: #fff;
+    }
+
+    .choice-option input[type="radio"][value="بادل"]:checked + .choice-label {
+      border-color: var(--padel);
+      background: var(--padel-bg);
+      color: #fff;
+    }
+
+    .choice-option input[type="radio"][value="شطرنج"]:checked + .choice-label {
+      border-color: var(--chess);
+      background: var(--chess-bg);
+      color: #fff;
+    }
+
+    .choice-option input[type="radio"][value="نعم"]:checked + .choice-label {
+      border-color: var(--padel);
+      background: var(--padel-bg);
+    }
+
+    .choice-option input[type="radio"][value="لا"]:checked + .choice-label {
+      border-color: var(--border-light);
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    /* =========================================
+       الأزرار
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--padel), var(--padel-dark));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-chess {
+      background: linear-gradient(135deg, var(--chess), var(--chess-dark));
+      color: #111827;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-chess:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-lg {
+      padding: 15px 26px;
+      font-size: 1.08rem;
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* =========================================
+       التبويب 2: الإحصائيات، الاستيراد، الجدول
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-card.padel .stat-value { color: var(--padel); }
+    .stat-card.chess .stat-value { color: var(--chess); }
+    .stat-card.student .stat-value { color: var(--blue); }
+    .stat-card.doctor .stat-value { color: var(--purple); }
+
+    .import-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .import-box {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .import-box h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .import-hint {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-pill.active {
+      background: var(--padel);
+      color: #fff;
+      border-color: var(--padel);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: var(--bg-surface);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-padel { background: var(--padel-bg); color: #34d399; border: 1px solid var(--padel-border); }
+    .badge-chess { background: var(--chess-bg); color: #fbbf24; border: 1px solid var(--chess-border); }
+    .badge-student { background: var(--blue-bg); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-doctor { background: var(--purple-bg); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+    .badge-yes { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; }
+    .badge-no { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       التبويب 3: القرعة العشوائية
+       ========================================= */
+    .sport-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sport-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .sport-btn small {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sport-btn.active[data-sport="شطرنج"] {
+      border-color: var(--chess);
+      background: var(--chess-bg);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+
+    .sport-btn.active[data-sport="بادل"] {
+      border-color: var(--padel);
+      background: var(--padel-bg);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    .draw-modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .match-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .match-card.shuffling {
+      animation: pulseShuffle 0.16s infinite alternate;
+      opacity: 0.75;
+    }
+
+    @keyframes pulseShuffle {
+      from { transform: scale(0.985); }
+      to { transform: scale(1.015); }
+    }
+
+    .match-header {
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .match-card.chess .match-header {
+      background: var(--chess-bg);
+      color: #fcd34d;
+    }
+
+    .match-card.padel .match-header {
+      background: var(--padel-bg);
+      color: #6ee7b7;
+    }
+
+    .match-body {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .match-side {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .team-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .player-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .player-item + .player-item {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .player-meta {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .vs-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .reserve-card {
+      margin-top: 16px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1.5px dashed var(--chess-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .reserve-title {
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reserve-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .reserve-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .section-divider {
+      margin: 22px 0 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================
+       التنبيهات (Toast) ونافذة التأكيد (Modal)
+       ========================================= */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--padel);
+      border-right: 5px solid var(--padel);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      font-weight: 700;
+      font-size: 0.92rem;
+      max-width: 440px;
+      width: 100%;
+      pointer-events: auto;
+      animation: slideUp 0.25s ease;
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      border-right-color: var(--danger);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9998;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+
+    .modal-box p {
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      font-size: 0.94rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* =========================================
+       التجاوب مع الموبايل
+       ========================================= */
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .card { padding: 16px; }
+      .tabs-nav { grid-template-columns: 1fr; }
+      .role-grid, .sport-selector { grid-template-columns: 1fr; }
+      .match-body { flex-direction: column; }
+      .match-side { width: 100%; }
+      .vs-badge { width: 34px; height: 34px; }
+    }
+
+    /* =========================================
+       تنسيقات الطباعة / حفظ PDF
+       ========================================= */
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+
+      .app-header,
+      .tabs-nav,
+      #tab-register,
+      #tab-manage,
+      .draw-controls-card,
+      .results-actions,
+      .toast-container,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      #tab-draw {
+        display: block !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #000;
+      }
+
+      .card, .match-card, .match-side, .reserve-card {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1.5px solid #333 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .match-header {
+        background: #f1f5f9 !important;
+        color: #000 !important;
+        border-bottom: 1px solid #333 !important;
+      }
+
+      .player-name, .team-title, .reserve-title, .section-divider {
+        color: #000 !important;
+      }
+
+      .badge {
+        background: #f1f5f9 !important;
+        color: #000 !important;
+        border: 1px solid #666 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- الهيدر الرئيسي -->
+    <header class="app-header">
+      <h1 class="app-title">
+        <span>🎾</span>
+        <span>نظام تسجيل وقرعة ماتشات البادل والشطرنج الودية</span>
+        <span>♟️</span>
+      </h1>
+      <p class="app-subtitle">تسجيل سريع للطلاب والدكاترة • استيراد مباشر من Google Forms • قرعة عشوائية ومتوازنة فورية</p>
+    </header>
+
+    <!-- شريط التبويبات -->
+    <nav class="tabs-nav" aria-label="التنقل الرئيسي">
+      <button class="tab-btn active" data-tab="tab-register" type="button">
+        <span>📝</span>
+        <span>نموذج التسجيل (الفورم)</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-manage" type="button">
+        <span>👥</span>
+        <span>المسجلين والاستيراد</span>
+        <span class="tab-badge" id="nav-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-draw" type="button">
+        <span>🎲</span>
+        <span>القرعة العشوائية</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================
+         التبويب الأول: نموذج التسجيل (الفورم)
+         =================================================== -->
+    <section id="tab-register" class="tab-panel active">
+      <div class="card">
+        <h2 class="card-title"><span>1️⃣</span> اختر صفتك أولاً</h2>
+        <div class="role-grid">
+          <div class="role-card selected" data-role="طالب" role="button" tabindex="0">
+            <div class="role-icon">🎓</div>
+            <div class="role-name">طالب</div>
+            <div class="role-desc">تسجيل طلاب الجامعة في البادل أو الشطرنج</div>
+          </div>
+          <div class="role-card" data-role="دكتور" role="button" tabindex="0">
+            <div class="role-icon">👨‍🏫</div>
+            <div class="role-name">دكتور</div>
+            <div class="role-desc">تسجيل أعضاء هيئة التدريس في الماتشات الودية</div>
+          </div>
+        </div>
+
+        <h2 class="card-title" id="form-section-title"><span>2️⃣</span> بيانات تسجيل الطالب</h2>
+
+        <form id="registration-form" class="form-grid" novalidate>
+          <!-- 1. الاسم -->
+          <div class="form-group">
+            <label class="form-label" for="reg-name">
+              <span>الاسم بالكامل <span class="required-star">*</span></span>
+            </label>
+            <input type="text" id="reg-name" class="form-input" placeholder="اكتب اسمك ثلاثي أو ثنائي" required />
+          </div>
+
+          <!-- 2. رقم التليفون -->
+          <div class="form-group">
+            <label class="form-label" for="reg-phone">
+              <span>رقم التليفون <span class="required-star">*</span></span>
+            </label>
+            <input type="tel" id="reg-phone" class="form-input" placeholder="مثال: 01012345678" required />
+          </div>
+
+          <!-- 3. رقم الواتساب (للطلاب فقط) -->
+          <div class="form-group" id="field-whatsapp">
+            <label class="form-label" for="reg-whatsapp">
+              <span>رقم الواتساب <span class="required-star">*</span></span>
+              <label class="inline-check">
+                <input type="checkbox" id="same-as-phone" />
+                <span>نفس رقم التليفون</span>
+              </label>
+            </label>
+            <input type="tel" id="reg-whatsapp" class="form-input" placeholder="اكتب رقم الواتساب للتواصل" required />
+          </div>
+
+          <!-- 4. اختيار اللعبة (قبل سؤال الدوري كما هو مطلوب) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>اختيار اللعبة <span class="required-star">*</span></span>
+            </label>
+            <div class="choice-group">
+              <div class="choice-option">
+                <input type="radio" name="reg-sport" id="sport-padel" value="بادل" required />
+                <label class="choice-label" for="sport-padel">🎾 بادل (Padel)</label>
+              </div>
+              <div class="choice-option">
+                <input type="radio" name="reg-sport" id="sport-chess" value="شطرنج" required />
+                <label class="choice-label" for="sport-chess">♟️ شطرنج (Chess)</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. هل شاركت في الدوري من قبل؟ (للطلاب فقط) -->
+          <div class="form-group" id="field-league">
+            <label class="form-label">
+              <span>هل شاركت في الدوري من قبل؟ <span class="required-star">*</span></span>
+            </label>
+            <div class="choice-group">
+              <div class="choice-option">
+                <input type="radio" name="reg-league" id="league-yes" value="نعم" required />
+                <label class="choice-label" for="league-yes">✅ نعم</label>
+              </div>
+              <div class="choice-option">
+                <input type="radio" name="reg-league" id="league-no" value="لا" required />
+                <label class="choice-label" for="league-no">❌ لا</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. هل بتلعب أصلاً (لعيب)؟ -->
+          <div class="form-group">
+            <label class="form-label" id="skill-question-label">
+              <span>هل بتلعب أصلاً (لعيب في البادل أو الشطرنج)؟ <span class="required-star">*</span></span>
+            </label>
+            <div class="choice-group">
+              <div class="choice-option">
+                <input type="radio" name="reg-skill" id="skill-yes" value="نعم" required />
+                <label class="choice-label" for="skill-yes">🔥 نعم</label>
+              </div>
+              <div class="choice-option">
+                <input type="radio" name="reg-skill" id="skill-no" value="لا" required />
+                <label class="choice-label" for="skill-no">🌱 لا</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">
+            <span>✅</span>
+            <span>تسجيل البيانات وحفظها</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         التبويب الثاني: المسجلين والاستيراد
+         =================================================== -->
+    <section id="tab-manage" class="tab-panel">
+      <!-- بطاقات الإحصائيات -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">إجمالي المسجلين</div>
+        </div>
+        <div class="stat-card padel">
+          <div class="stat-value" id="stat-padel">0</div>
+          <div class="stat-label">🎾 لاعبو البادل</div>
+        </div>
+        <div class="stat-card chess">
+          <div class="stat-value" id="stat-chess">0</div>
+          <div class="stat-label">♟️ لاعبو الشطرنج</div>
+        </div>
+        <div class="stat-card student">
+          <div class="stat-value" id="stat-students">0</div>
+          <div class="stat-label">🎓 طلاب</div>
+        </div>
+        <div class="stat-card doctor">
+          <div class="stat-value" id="stat-doctors">0</div>
+          <div class="stat-label">👨‍🏫 دكاترة</div>
+        </div>
+      </div>
+
+      <!-- لوحة الاستيراد من Google Forms / Excel -->
+      <div class="card">
+        <h2 class="card-title"><span>📥</span> استيراد من Google Forms / Excel</h2>
+        <div class="import-grid">
+          <!-- رفع ملف CSV -->
+          <div class="import-box">
+            <h4>1. رفع ملف CSV (من Google Sheets / Excel)</h4>
+            <p class="import-hint">يدعم اللغة العربية (UTF-8) ويتعرف تلقائياً على الأعمدة (الصفة، الاسم، التليفون، الواتساب، اللعبة، الدوري، لعيب).</p>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="form-input" />
+            <button type="button" id="btn-import-csv" class="btn btn-primary btn-sm">📂 استيراد الملف</button>
+          </div>
+
+          <!-- لصق مباشر -->
+          <div class="import-box">
+            <h4>2. لصق مباشر من Google Sheets أو قائمة أسماء</h4>
+            <p class="import-hint">انسخ الصفوف من الشيت والصقها هنا مباشرة، أو اكتب كل اسم في سطر جديد.</p>
+            <textarea id="paste-import-input" class="form-textarea" placeholder="الصق بيانات Google Sheets هنا... أو اكتب قائمة أسماء (اسم في كل سطر)"></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="paste-default-sport" class="form-select" style="flex:1; min-width:120px; padding:8px;">
+                <option value="بادل">اللعبة الافتراضية: بادل</option>
+                <option value="شطرنج">اللعبة الافتراضية: شطرنج</option>
+              </select>
+              <select id="paste-default-role" class="form-select" style="flex:1; min-width:120px; padding:8px;">
+                <option value="طالب">الصفة الافتراضية: طالب</option>
+                <option value="دكتور">الصفة الافتراضية: دكتور</option>
+              </select>
+              <button type="button" id="btn-import-paste" class="btn btn-primary btn-sm">⚡ استيراد اللصق</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- أزرار الأدوات -->
+        <div class="toolbar" style="margin-bottom:0; padding-top:10px; border-top:1px solid var(--border);">
+          <div class="toolbar-group">
+            <button type="button" id="btn-load-demo" class="btn btn-secondary btn-sm">🧪 تحميل بيانات تجريبية (18 لاعب)</button>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">📤 تصدير CSV لـ Excel</button>
+          </div>
+          <button type="button" id="btn-clear-all" class="btn btn-danger btn-sm">🗑️ مسح الكل</button>
+        </div>
+      </div>
+
+      <!-- البحث والفلترة والجدول -->
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-pills" id="filter-pills">
+            <button type="button" class="filter-pill active" data-filter="الكل">الكل</button>
+            <button type="button" class="filter-pill" data-filter="بادل">🎾 بادل</button>
+            <button type="button" class="filter-pill" data-filter="شطرنج">♟️ شطرنج</button>
+            <button type="button" class="filter-pill" data-filter="طالب">🎓 طلاب</button>
+            <button type="button" class="filter-pill" data-filter="دكتور">👨‍🏫 دكاترة</button>
+          </div>
+          <input type="search" id="search-input" class="form-input" placeholder="🔍 ابحث بالاسم أو رقم التليفون..." style="max-width:280px; padding:9px 14px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>الصفة</th>
+                <th>اللعبة</th>
+                <th>التليفون / الواتساب</th>
+                <th>الدوري</th>
+                <th>لعيب؟</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody">
+              <!-- يتم ملؤه عبر جافاسكريبت -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         التبويب الثالث: القرعة العشوائية
+         =================================================== -->
+    <section id="tab-draw" class="tab-panel">
+      <!-- ترويسة الطباعة فقط -->
+      <div class="print-only-header">
+        <h2 id="print-title">نتيجة قرعة الماتشات الودية</h2>
+        <p id="print-subtitle"></p>
+      </div>
+
+      <div class="card draw-controls-card">
+        <h2 class="card-title"><span>🎯</span> إعدادات القرعة</h2>
+
+        <!-- اختيار اللعبة -->
+        <div class="sport-selector">
+          <button type="button" class="sport-btn active" data-sport="بادل">
+            <span>🎾 قرعة البادل (2 ضد 2)</span>
+            <small id="draw-count-padel">0 لاعب مسجل</small>
+          </button>
+          <button type="button" class="sport-btn" data-sport="شطرنج">
+            <span>♟️ قرعة الشطرنج (1 ضد 1)</span>
+            <small id="draw-count-chess">0 لاعب مسجل</small>
+          </button>
+        </div>
+
+        <!-- نظام القرعة -->
+        <div class="form-group" style="margin-bottom:18px;">
+          <label class="form-label">نظام التوزيع:</label>
+          <div class="draw-modes">
+            <div class="choice-option">
+              <input type="radio" name="draw-mode" id="mode-all" value="all" checked />
+              <label class="choice-label" for="mode-all">🎲 عشوائي بالكامل (الكل مع بعض)</label>
+            </div>
+            <div class="choice-option">
+              <input type="radio" name="draw-mode" id="mode-separate" value="separate" />
+              <label class="choice-label" for="mode-separate">🎓 فصل الطلاب عن الدكاترة</label>
+            </div>
+            <div class="choice-option">
+              <input type="radio" name="draw-mode" id="mode-balanced" value="balanced" />
+              <label class="choice-label" for="mode-balanced">⚖️ توزيع متوازن بالمستوى</label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-run-draw" class="btn btn-primary btn-lg">
+          <span>🎲</span>
+          <span>إجراء القرعة العشوائية الآن</span>
+        </button>
+      </div>
+
+      <!-- منطقة عرض نتائج القرعة -->
+      <div id="draw-results-container"></div>
+    </section>
+  </div>
+
+  <!-- حاوية التنبيهات -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- نافذة التأكيد لمسح الكل -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-box">
+      <h3>⚠️ تأكيد مسح جميع البيانات</h3>
+      <p>هل أنت متأكد من مسح قائمة جميع المسجلين؟ لا يمكن التراجع عن هذه الخطوة.</p>
+      <div class="modal-actions">
+        <button type="button" id="modal-confirm-yes" class="btn btn-danger">نعم، امسح الكل</button>
+        <button type="button" id="modal-confirm-no" class="btn btn-secondary">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       حالة التطبيق والتخزين المحلي (localStorage)
+       ============================================================ */
+    const STORAGE_KEY = 'uni_padel_chess_participants_v1';
+
+    let participants = [];
+    let currentRole = 'طالب';
+    let currentFilter = 'الكل';
+    let currentDrawSport = 'بادل';
+    let lastDrawResult = null; // لحفظ آخر قرعة للنسخ والطباعة
+
+    // تحميل البيانات من localStorage بأمان
+    function loadParticipants() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            participants = parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading from localStorage:', err);
+        participants = [];
+      }
+    }
+
+    function saveParticipants() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(participants));
+      } catch (err) {
+        console.error('Error saving to localStorage:', err);
+        showToast('حدث خطأ أثناء حفظ البيانات محلياً', true);
+      }
+    }
+
+    // إظهار تنبيه Toast احترافي
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (isError ? ' error' : '');
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    // تعقيم النصوص لمنع XSS
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* ============================================================
+       التنقل بين التبويبات
+       ============================================================ */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        updateAllViews();
+      });
+    });
+
+    /* ============================================================
+       التبويب 1: منطق نموذج التسجيل الديناميكي
+       ============================================================ */
+    const roleCards = document.querySelectorAll('.role-card');
+    const fieldWhatsapp = document.getElementById('field-whatsapp');
+    const fieldLeague = document.getElementById('field-league');
+    const formSectionTitle = document.getElementById('form-section-title');
+    const skillQuestionLabel = document.getElementById('skill-question-label');
+    const regPhone = document.getElementById('reg-phone');
+    const regWhatsapp = document.getElementById('reg-whatsapp');
+    const sameAsPhone = document.getElementById('same-as-phone');
+    const regForm = document.getElementById('registration-form');
+
+    function setRole(role) {
+      currentRole = role;
+      roleCards.forEach(c => c.classList.toggle('selected', c.dataset.role === role));
+
+      if (role === 'طالب') {
+        formSectionTitle.innerHTML = '<span>2️⃣</span> بيانات تسجيل الطالب';
+        fieldWhatsapp.style.display = 'flex';
+        fieldLeague.style.display = 'flex';
+        regWhatsapp.required = true;
+        skillQuestionLabel.innerHTML = '<span>هل بتلعب أصلاً (لعيب في البادل أو الشطرنج)؟ <span class="required-star">*</span></span>';
+      } else {
+        formSectionTitle.innerHTML = '<span>2️⃣</span> بيانات تسجيل الدكتور';
+        fieldWhatsapp.style.display = 'none';
+        fieldLeague.style.display = 'none';
+        regWhatsapp.required = false;
+        skillQuestionLabel.innerHTML = '<span>هل بتلعب بادل أو شطرنج؟ <span class="required-star">*</span></span>';
+      }
+    }
+
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => setRole(card.dataset.role));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setRole(card.dataset.role);
+        }
+      });
+    });
+
+    // ميزة "نفس رقم التليفون" للواتساب
+    sameAsPhone.addEventListener('change', () => {
+      if (sameAsPhone.checked) {
+        regWhatsapp.value = regPhone.value;
+      }
+    });
+
+    regPhone.addEventListener('input', () => {
+      if (sameAsPhone.checked) {
+        regWhatsapp.value = regPhone.value;
+      }
+    });
+
+    // حفظ نموذج التسجيل
+    regForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = regPhone.value.trim();
+      const whatsapp = currentRole === 'طالب' ? regWhatsapp.value.trim() : '';
+      const sportEl = document.querySelector('input[name="reg-sport"]:checked');
+      const leagueEl = document.querySelector('input[name="reg-league"]:checked');
+      const skillEl = document.querySelector('input[name="reg-skill"]:checked');
+
+      if (!name) return showToast('يرجى إدخال الاسم بالكامل', true);
+      if (!phone) return showToast('يرجى إدخال رقم التليفون', true);
+      if (currentRole === 'طالب' && !whatsapp) return showToast('يرجى إدخال رقم الواتساب', true);
+      if (!sportEl) return showToast('يرجى اختيار اللعبة (بادل أو شطرنج)', true);
+      if (currentRole === 'طالب' && !leagueEl) return showToast('يرجى الإجابة على سؤال المشاركة في الدوري', true);
+      if (!skillEl) return showToast('يرجى الإجابة على سؤال الخبرة في اللعب', true);
+
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        role: currentRole,
+        name,
+        phone,
+        whatsapp: currentRole === 'طالب' ? whatsapp : '-',
+        sport: sportEl.value,
+        league: currentRole === 'طالب' ? leagueEl.value : '-',
+        isPlayer: skillEl.value
+      };
+
+      participants.unshift(entry);
+      saveParticipants();
+      updateAllViews();
+
+      // إعادة ضبط الفورم للشخص التالي مع الإبقاء على الصفة الحالية
+      regForm.reset();
+      sameAsPhone.checked = false;
+      showToast(`✅ تم تسجيل "${name}" بنجاح في لعبة ${entry.sport}!`);
+    });
+
+    /* ============================================================
+       التبويب 2: عرض الجدول والإحصائيات والاستيراد
+       ============================================================ */
+    function updateAllViews() {
+      const total = participants.length;
+      const padelCount = participants.filter(p => p.sport === 'بادل').length;
+      const chessCount = participants.filter(p => p.sport === 'شطرنج').length;
+      const studentsCount = participants.filter(p => p.role === 'طالب').length;
+      const doctorsCount = participants.filter(p => p.role === 'دكتور').length;
+
+      document.getElementById('nav-count').textContent = total;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-padel').textContent = padelCount;
+      document.getElementById('stat-chess').textContent = chessCount;
+      document.getElementById('stat-students').textContent = studentsCount;
+      document.getElementById('stat-doctors').textContent = doctorsCount;
+
+      document.getElementById('draw-count-padel').textContent = `${padelCount} لاعب مسجل`;
+      document.getElementById('draw-count-chess').textContent = `${chessCount} لاعب مسجل`;
+
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('participants-tbody');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+
+      const filtered = participants.filter(p => {
+        const matchesFilter =
+          currentFilter === 'الكل' ||
+          p.sport === currentFilter ||
+          p.role === currentFilter;
+
+        const matchesQuery =
+          !query ||
+          p.name.toLowerCase().includes(query) ||
+          (p.phone && p.phone.toLowerCase().includes(query)) ||
+          (p.whatsapp && p.whatsapp.toLowerCase().includes(query));
+
+        return matchesFilter && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                لا يوجد مسجلين مطابقين حالياً. يمكنك التسجيل من الفورم أو استيراد ملف CSV أو تحميل البيانات التجريبية.
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td style="font-weight:700;">${escapeHTML(p.name)}</td>
+          <td><span class="badge ${p.role === 'دكتور' ? 'badge-doctor' : 'badge-student'}">${p.role === 'دكتور' ? '👨‍🏫 دكتور' : '🎓 طالب'}</span></td>
+          <td><span class="badge ${p.sport === 'بادل' ? 'badge-padel' : 'badge-chess'}">${p.sport === 'بادل' ? '🎾 بادل' : '♟️ شطرنج'}</span></td>
+          <td dir="ltr" style="text-align:right; font-size:0.84rem; color:var(--text-secondary);">
+            ${escapeHTML(p.phone || '-')}
+            ${p.whatsapp && p.whatsapp !== '-' && p.whatsapp !== p.phone ? `<br/><span style="color:var(--padel);">WA: ${escapeHTML(p.whatsapp)}</span>` : ''}
+          </td>
+          <td>${p.league === '-' ? '<span style="color:var(--text-muted)">—</span>' : `<span class="badge ${p.league === 'نعم' ? 'badge-yes' : 'badge-no'}">${escapeHTML(p.league)}</span>`}</td>
+          <td><span class="badge ${p.isPlayer === 'نعم' ? 'badge-yes' : 'badge-no'}">${p.isPlayer === 'نعم' ? '🔥 نعم' : '🌱 لا'}</span></td>
+          <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteParticipant('${p.id}')" title="حذف">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.deleteParticipant = function(id) {
+      participants = participants.filter(p => p.id !== id);
+      saveParticipants();
+      updateAllViews();
+      showToast('تم حذف المسجل من القائمة');
+    };
+
+    // الفلترة والبحث
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.dataset.filter;
+        renderTable();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderTable);
+
+    /* ============================================================
+       محرك استيراد CSV و Google Sheets (ذكي ويدعم العربية)
+       ============================================================ */
+    function parseDelimitedText(text, delimiter) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => cell.trim() !== ''));
+    }
+
+    function normalizeSport(val, fallback) {
+      const s = String(val || '').toLowerCase();
+      if (s.includes('بادل') || s.includes('padel')) return 'بادل';
+      if (s.includes('شطرنج') || s.includes('chess')) return 'شطرنج';
+      return fallback;
+    }
+
+    function normalizeRole(val, fallback) {
+      const s = String(val || '').toLowerCase();
+      if (s.includes('دكتور') || s.includes('د.') || s.includes('dr') || s.includes('هيئة')) return 'دكتور';
+      if (s.includes('طالب') || s.includes('طالبة') || s.includes('student')) return 'طالب';
+      return fallback;
+    }
+
+    function normalizeYesNo(val) {
+      const s = String(val || '').toLowerCase();
+      if (s.includes('نعم') || s.includes('اه') || s.includes('أه') || s.includes('ايوه') || s.includes('yes') || s === '1') return 'نعم';
+      return 'لا';
+    }
+
+    function importRowsSmart(rows, defaultSport = 'بادل', defaultRole = 'طالب') {
+      if (!rows || rows.length === 0) return 0;
+
+      const firstRow = rows[0].map(h => h.toLowerCase());
+      // فحص هل الصف الأول هو صف عناوين (Headers)
+      const headerKeywords = ['اسم', 'الاسم', 'تليفون', 'موبايل', 'هاتف', 'واتس', 'لعبة', 'اللعبة', 'دوري', 'الدوري', 'طالب', 'دكتور', 'الصفة', 'لعيب', 'بتلعب', 'timestamp', 'طابع'];
+      const isHeader = firstRow.some(cell => headerKeywords.some(kw => cell.includes(kw)));
+
+      let map = { role: -1, name: -1, phone: -1, whatsapp: -1, sport: -1, league: -1, isPlayer: -1 };
+      let startIdx = 0;
+
+      if (isHeader) {
+        startIdx = 1;
+        firstRow.forEach((h, idx) => {
+          if (map.role === -1 && (h.includes('صفة') || h.includes('طالب') || h.includes('دكتور') || h.includes('نوع'))) map.role = idx;
+          else if (map.name === -1 && (h.includes('اسم') || h.includes('name'))) map.name = idx;
+          else if (map.whatsapp === -1 && (h.includes('واتس') || h.includes('whats'))) map.whatsapp = idx;
+          else if (map.phone === -1 && (h.includes('تليفون') || h.includes('موبايل') || h.includes('هاتف') || h.includes('رقم') || h.includes('phone'))) map.phone = idx;
+          else if (map.sport === -1 && (h.includes('لعبة') || h.includes('اللعبة') || h.includes('بادل') || h.includes('شطرنج') || h.includes('sport')) && !h.includes('لعيب') && !h.includes('بتلعب') && !h.includes('دوري')) map.sport = idx;
+          else if (map.league === -1 && (h.includes('دوري') || h.includes('شاركت'))) map.league = idx;
+          else if (map.isPlayer === -1 && (h.includes('لعيب') || h.includes('بتلعب') || h.includes('خبرة') || h.includes('مستوى'))) map.isPlayer = idx;
+        });
+      }
+
+      let added = 0;
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.every(c => !c.trim())) continue;
+
+        let name = '';
+        let role = defaultRole;
+        let phone = '-';
+        let whatsapp = '-';
+        let sport = defaultSport;
+        let league = '-';
+        let isPlayer = 'لا';
+
+        if (isHeader && map.name !== -1) {
+          name = (r[map.name] || '').trim();
+          if (map.role !== -1) role = normalizeRole(r[map.role], defaultRole);
+          if (map.phone !== -1) phone = (r[map.phone] || '-').trim();
+          if (map.whatsapp !== -1) whatsapp = (r[map.whatsapp] || phone).trim();
+          if (map.sport !== -1) sport = normalizeSport(r[map.sport], defaultSport);
+          if (map.league !== -1) league = r[map.league] ? normalizeYesNo(r[map.league]) : '-';
+          if (map.isPlayer !== -1) isPlayer = normalizeYesNo(r[map.isPlayer]);
+        } else {
+          // تنسيق بسيط: اسم فقط أو (اسم، لعبة، صفة...)
+          name = (r[0] || '').trim();
+          if (r[1]) sport = normalizeSport(r[1], defaultSport);
+          if (r[2]) role = normalizeRole(r[2], defaultRole);
+          if (r[3]) isPlayer = normalizeYesNo(r[3]);
+          if (r[4]) phone = r[4].trim();
+        }
+
+        if (!name) continue;
+
+        participants.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + i,
+          role,
+          name,
+          phone: phone || '-',
+          whatsapp: role === 'طالب' ? (whatsapp || phone || '-') : '-',
+          sport,
+          league: role === 'طالب' ? (league === '-' ? 'لا' : league) : '-',
+          isPlayer
+        });
+        added++;
+      }
+
+      if (added > 0) {
+        saveParticipants();
+        updateAllViews();
+      }
+      return added;
+    }
+
+    // استيراد من ملف CSV
+    document.getElementById('btn-import-csv').addEventListener('click', () => {
+      const fileInput = document.getElementById('csv-file-input');
+      const file = fileInput.files[0];
+      if (!file) return showToast('يرجى اختيار ملف CSV أولاً', true);
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result.replace(/^\uFEFF/, ''); // إزالة BOM إن وجد
+        const delimiter = text.includes('\t') ? '\t' : ',';
+        const rows = parseDelimitedText(text, delimiter);
+        const count = importRowsSmart(rows);
+        if (count > 0) {
+          showToast(`✅ تم استيراد ${count} مشارك من الملف بنجاح!`);
+          fileInput.value = '';
+        } else {
+          showToast('لم يتم العثور على بيانات صالحة داخل الملف', true);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    // استيراد من مربع اللصق
+    document.getElementById('btn-import-paste').addEventListener('click', () => {
+      const textarea = document.getElementById('paste-import-input');
+      const text = textarea.value.trim();
+      if (!text) return showToast('يرجى لصق البيانات أو الأسماء أولاً', true);
+
+      const defaultSport = document.getElementById('paste-default-sport').value;
+      const defaultRole = document.getElementById('paste-default-role').value;
+      const delimiter = text.includes('\t') ? '\t' : ',';
+      const rows = parseDelimitedText(text, delimiter);
+      const count = importRowsSmart(rows, defaultSport, defaultRole);
+
+      if (count > 0) {
+        showToast(`✅ تم استيراد ${count} مشارك بنجاح!`);
+        textarea.value = '';
+      } else {
+        showToast('تعذر قراءة البيانات الملصقة', true);
+      }
+    });
+
+    // تحميل بيانات تجريبية (10 بادل + 8 شطرنج)
+    document.getElementById('btn-load-demo').addEventListener('click', () => {
+      const demo = [
+        // 10 لاعبي بادل (طلاب ودكاترة)
+        { role: 'طالب', name: 'أحمد سامي', phone: '01011112201', whatsapp: '01011112201', sport: 'بادل', league: 'نعم', isPlayer: 'نعم' },
+        { role: 'طالب', name: 'عمر طارق', phone: '01011112202', whatsapp: '01011112202', sport: 'بادل', league: 'لا', isPlayer: 'نعم' },
+        { role: 'طالب', name: 'يوسف هاني', phone: '01011112203', whatsapp: '01011112203', sport: 'بادل', league: 'لا', isPlayer: 'لا' },
+        { role: 'طالب', name: 'مريم خالد', phone: '01011112204', whatsapp: '01011112204', sport: 'بادل', league: 'نعم', isPlayer: 'نعم' },
+        { role: 'طالب', name: 'سارة محمود', phone: '01011112205', whatsapp: '01011112205', sport: 'بادل', league: 'لا', isPlayer: 'لا' },
+        { role: 'طالب', name: 'كريم وليد', phone: '01011112206', whatsapp: '01011112206', sport: 'بادل', league: 'لا', isPlayer: 'نعم' },
+        { role: 'دكتور', name: 'د. محمد الشريف', phone: '01122223301', whatsapp: '-', sport: 'بادل', league: '-', isPlayer: 'نعم' },
+        { role: 'دكتور', name: 'د. حسام الدين', phone: '01122223302', whatsapp: '-', sport: 'بادل', league: '-', isPlayer: 'لا' },
+        { role: 'دكتور', name: 'د. نهى عبد الرحمن', phone: '01122223303', whatsapp: '-', sport: 'بادل', league: '-', isPlayer: 'نعم' },
+        { role: 'دكتور', name: 'د. تامر فؤاد', phone: '01122223304', whatsapp: '-', sport: 'بادل', league: '-', isPlayer: 'لا' },
+        // 8 لاعبي شطرنج (طلاب ودكاترة)
+        { role: 'طالب', name: 'زياد أيمن', phone: '01233334401', whatsapp: '01233334401', sport: 'شطرنج', league: 'نعم', isPlayer: 'نعم' },
+        { role: 'طالب', name: 'نور الهدى', phone: '01233334402', whatsapp: '01233334402', sport: 'شطرنج', league: 'لا', isPlayer: 'نعم' },
+        { role: 'طالب', name: 'مصطفى جمال', phone: '01233334403', whatsapp: '01233334403', sport: 'شطرنج', league: 'لا', isPlayer: 'لا' },
+        { role: 'طالب', name: 'آية إبراهيم', phone: '01233334404', whatsapp: '01233334404', sport: 'شطرنج', league: 'لا', isPlayer: 'لا' },
+        { role: 'طالب', name: 'بلال عادل', phone: '01233334405', whatsapp: '01233334405', sport: 'شطرنج', league: 'نعم', isPlayer: 'نعم' },
+        { role: 'دكتور', name: 'د. أشرف منصور', phone: '01544445501', whatsapp: '-', sport: 'شطرنج', league: '-', isPlayer: 'نعم' },
+        { role: 'دكتور', name: 'د. هبة الله', phone: '01544445502', whatsapp: '-', sport: 'شطرنج', league: '-', isPlayer: 'لا' },
+        { role: 'دكتور', name: 'د. خالد نصار', phone: '01544445503', whatsapp: '-', sport: 'شطرنج', league: '-', isPlayer: 'نعم' }
+      ].map((item, i) => ({
+        ...item,
+        id: 'demo_' + Date.now().toString(36) + '_' + i
+      }));
+
+      participants = [...demo, ...participants];
+      saveParticipants();
+      updateAllViews();
+      showToast('🧪 تم تحميل 18 لاعب تجريبي (10 بادل + 8 شطرنج) بنجاح!');
+    });
+
+    // تصدير CSV بترميز UTF-8 BOM متوافق مع Excel العربي
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (participants.length === 0) return showToast('لا توجد بيانات لتصديرها', true);
+
+      const headers = ['الصفة', 'الاسم', 'رقم التليفون', 'رقم الواتساب', 'اللعبة', 'شارك في الدوري', 'لعيب'];
+      const lines = [headers.join(',')];
+
+      participants.forEach(p => {
+        const vals = [p.role, p.name, p.phone, p.whatsapp, p.sport, p.league, p.isPlayer]
+          .map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `مسجلين_البادل_والشطرنج_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📤 تم تصدير ملف CSV بنجاح!');
+    });
+
+    // مسح الكل عبر نافذة تأكيد مخصصة (بدون confirm)
+    const confirmModal = document.getElementById('confirm-modal');
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      if (participants.length === 0) return showToast('القائمة فارغة بالفعل');
+      confirmModal.classList.add('open');
+    });
+    document.getElementById('modal-confirm-no').addEventListener('click', () => {
+      confirmModal.classList.remove('open');
+    });
+    document.getElementById('modal-confirm-yes').addEventListener('click', () => {
+      participants = [];
+      saveParticipants();
+      updateAllViews();
+      document.getElementById('draw-results-container').innerHTML = '';
+      lastDrawResult = null;
+      confirmModal.classList.remove('open');
+      showToast('🗑️ تم مسح جميع البيانات');
+    });
+
+    /* ============================================================
+       التبويب 3: محرك القرعة العشوائية (Fisher-Yates)
+       ============================================================ */
+    document.querySelectorAll('.sport-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sport-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDrawSport = btn.dataset.sport;
+
+        const runBtn = document.getElementById('btn-run-draw');
+        if (currentDrawSport === 'شطرنج') {
+          runBtn.className = 'btn btn-chess btn-lg';
+        } else {
+          runBtn.className = 'btn btn-primary btn-lg';
+        }
+      });
+    });
+
+    // خوارزمية Fisher-Yates لخلط عشوائي حقيقي
+    function fisherYatesShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // بناء ماتشات مجموعة واحدة (شطرنج 1 ضد 1 أو بادل 2 ضد 2)
+    function buildGroupMatches(players, sport, balanced) {
+      let pool = [];
+
+      if (!balanced) {
+        pool = fisherYatesShuffle(players);
+      } else {
+        const pros = fisherYatesShuffle(players.filter(p => p.isPlayer === 'نعم'));
+        const beginners = fisherYatesShuffle(players.filter(p => p.isPlayer !== 'نعم'));
+
+        if (sport === 'شطرنج') {
+          // في الشطرنج المتوازن: يفضل وضع أصحاب المستوى المتقارب أمام بعضهم
+          pool = [...pros, ...beginners];
+        } else {
+          // في البادل المتوازن: خلط متبادل (لعيب + مبتدئ) لتكوين فرق متكافئة
+          const maxLen = Math.max(pros.length, beginners.length);
+          for (let i = 0; i < maxLen; i++) {
+            if (pros[i]) pool.push(pros[i]);
+            if (beginners[i]) pool.push(beginners[i]);
+          }
+        }
+      }
+
+      const matches = [];
+      const reserves = [];
+
+      if (sport === 'شطرنج') {
+        for (let i = 0; i + 1 < pool.length; i += 2) {
+          matches.push({ sideA: [pool[i]], sideB: [pool[i + 1]] });
+        }
+        if (pool.length % 2 === 1) {
+          reserves.push(pool[pool.length - 1]);
+        }
+      } else {
+        for (let i = 0; i + 3 < pool.length; i += 4) {
+          matches.push({
+            sideA: [pool[i], pool[i + 1]],
+            sideB: [pool[i + 2], pool[i + 3]]
+          });
+        }
+        const rem = pool.length % 4;
+        if (rem > 0) {
+          reserves.push(...pool.slice(pool.length - rem));
+        }
+      }
+
+      return { matches, reserves };
+    }
+
+    function executeDraw() {
+      const pool = participants.filter(p => p.sport === currentDrawSport);
+      const minNeeded = currentDrawSport === 'بادل' ? 4 : 2;
+
+      if (pool.length < minNeeded) {
+        showToast(`عدد لاعبي ${currentDrawSport} الحالي (${pool.length}) أقل من الحد الأدنى المطلوب (${minNeeded} لاعبين)`, true);
+        return;
+      }
+
+      const mode = document.querySelector('input[name="draw-mode"]:checked').value;
+      const container = document.getElementById('draw-results-container');
+
+      // حركة خلط سريعة وجذابة قبل تثبيت النتيجة
+      let ticks = 0;
+      const maxTicks = 7;
+      const interval = setInterval(() => {
+        const tempResult = computeDrawResult(pool, currentDrawSport, mode);
+        renderDrawResults(tempResult, ticks < maxTicks - 1);
+        ticks++;
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          lastDrawResult = tempResult;
+          renderDrawResults(lastDrawResult, false);
+          showToast(`🎲 تمت قرعة ${currentDrawSport} بنجاح!`);
+        }
+      }, 85);
+    }
+
+    function computeDrawResult(pool, sport, mode) {
+      const balanced = mode === 'balanced';
+      const sections = [];
+
+      if (mode === 'separate') {
+        const students = pool.filter(p => p.role === 'طالب');
+        const doctors = pool.filter(p => p.role === 'دكتور');
+        if (students.length > 0) {
+          sections.push({ title: '🎓 ماتشات الطلاب', ...buildGroupMatches(students, sport, false) });
+        }
+        if (doctors.length > 0) {
+          sections.push({ title: '👨‍🏫 ماتشات الدكاترة', ...buildGroupMatches(doctors, sport, false) });
+        }
+      } else {
+        const modeLabel = balanced ? '⚖️ توزيع متوازن بالمستوى' : '🎲 قرعة عشوائية بالكامل';
+        sections.push({ title: modeLabel, ...buildGroupMatches(pool, sport, balanced) });
+      }
+
+      return { sport, mode, sections, timestamp: new Date().toLocaleString('ar-EG') };
+    }
+
+    function renderPlayerMini(p) {
+      return `
+        <div class="player-item">
+          <div class="player-name">${escapeHTML(p.name)}</div>
+          <div class="player-meta">
+            <span class="badge ${p.role === 'دكتور' ? 'badge-doctor' : 'badge-student'}">${p.role}</span>
+            <span class="badge ${p.isPlayer === 'نعم' ? 'badge-yes' : 'badge-no'}">${p.isPlayer === 'نعم' ? 'لعيب' : 'مبتدئ'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDrawResults(result, isShuffling) {
+      const container = document.getElementById('draw-results-container');
+      const isPadel = result.sport === 'بادل';
+      const sportClass = isPadel ? 'padel' : 'chess';
+      const sportIcon = isPadel ? '🎾' : '♟️';
+
+      // تحديث ترويسة الطباعة
+      document.getElementById('print-title').textContent = `نتيجة قرعة ماتشات ${result.sport} الودية`;
+      document.getElementById('print-subtitle').textContent = `تاريخ إجراء القرعة: ${result.timestamp}`;
+
+      let matchGlobalIndex = 1;
+      let html = '<div class="card">';
+
+      result.sections.forEach(sec => {
+        html += `<div class="section-divider">${sec.title}</div>`;
+
+        if (sec.matches.length === 0) {
+          html += `<p style="color:var(--text-secondary); font-size:0.9rem;">لا يوجد عدد كافٍ لتكوين ماتش في هذه الفئة.</p>`;
+        } else {
+          html += `<div class="matches-grid">`;
+          sec.matches.forEach(m => {
+            html += `
+              <div class="match-card ${sportClass} ${isShuffling ? 'shuffling' : ''}">
+                <div class="match-header">
+                  <span>${sportIcon} ماتش رقم ${matchGlobalIndex++}</span>
+                  <span>${isPadel ? '2 ضد 2' : '1 ضد 1'}</span>
+                </div>
+                <div class="match-body">
+                  <div class="match-side">
+                    ${isPadel ? '<div class="team-title">فريق أ</div>' : ''}
+                    ${m.sideA.map(renderPlayerMini).join('')}
+                  </div>
+                  <div class="vs-badge">VS</div>
+                  <div class="match-side">
+                    ${isPadel ? '<div class="team-title">فريق ب</div>' : ''}
+                    ${m.sideB.map(renderPlayerMini).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        // عرض الاحتياطي أو التأهل التلقائي (Bye)
+        if (sec.reserves.length > 0) {
+          const reserveHeading = isPadel
+            ? '⏳ قائمة الاحتياطي / استكمال فريق'
+            : '⭐ انتظار / تأهل تلقائي (Bye)';
+          html += `
+            <div class="reserve-card">
+              <div class="reserve-title">${reserveHeading}</div>
+              <div class="reserve-list">
+                ${sec.reserves.map(p => `
+                  <div class="reserve-chip">
+                    <span>${escapeHTML(p.name)}</span>
+                    <span class="badge ${p.role === 'دكتور' ? 'badge-doctor' : 'badge-student'}">${p.role}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      if (!isShuffling) {
+        html += `
+          <div class="results-actions">
+            <button type="button" class="btn btn-secondary" onclick="executeDraw()">🔄 إعادة القرعة</button>
+            <button type="button" class="btn btn-primary" onclick="copyWhatsAppResult()">📋 نسخ النتيجة للواتساب</button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    document.getElementById('btn-run-draw').addEventListener('click', executeDraw);
+
+    // نسخ النتيجة منسقة للواتساب باستخدام execCommand لضمان العمل في كل البيئات
+    window.copyWhatsAppResult = function() {
+      if (!lastDrawResult) return;
+
+      const isPadel = lastDrawResult.sport === 'بادل';
+      const icon = isPadel ? '🎾' : '♟️';
+      let text = `${icon} *نتيجة قرعة ماتشات ${lastDrawResult.sport} الودية* ${icon}\n`;
+      text += `━━━━━━━━━━━━━━━━\n`;
+
+      let idx = 1;
+      lastDrawResult.sections.forEach(sec => {
+        text += `\n*${sec.title}*\n`;
+        sec.matches.forEach(m => {
+          const sideA = m.sideA.map(p => p.name).join(' + ');
+          const sideB = m.sideB.map(p => p.name).join(' + ');
+          text += `🔹 *ماتش ${idx++}:* ${sideA} 🆚 ${sideB}\n`;
+        });
+        if (sec.reserves.length > 0) {
+          const label = isPadel ? '⏳ *الاحتياطي / استكمال فريق:*' : '⭐ *انتظار / تأهل تلقائي (Bye):*';
+          text += `${label} ${sec.reserves.map(p => p.name).join('، ')}\n`;
+        }
+      });
+
+      text += `\nبالتوفيق للجميع! 🔥`;
+
+      // استخدام textarea + document.execCommand('copy') للتوافق الكامل داخل الـ iframe
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ تم نسخ نتيجة القرعة للواتساب بنجاح!');
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي، يرجى المحاولة مرة أخرى', true);
+      }
+      document.body.removeChild(ta);
+    };
+
+    /* ============================================================
+       التشغيل الأولي عند تحميل الصفحة
+       ============================================================ */
+    loadParticipants();
+    setRole('طالب');
+    updateAllViews();
+  </script>
+</body>
+</html>
